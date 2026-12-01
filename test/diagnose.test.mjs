@@ -175,7 +175,7 @@ test("broken IPv6, a skewed clock and a VPN are reported", () => {
   assert.match(d.steps[0], /VPN/);
 });
 
-test("Windows without location access: still on Wi-Fi, with the note (real Justin laptop run)", () => {
+test("Windows without location access: still on Wi-Fi, with the note (real Windows laptop run)", () => {
   const note = "Windows hides Wi-Fi details until location access is on: Settings > Privacy & security > Location, then allow desktop apps.";
   const f = healthy({ platform: "win32", wifi: { present: true, connected: null, iface: "wlan0", note } });
   const text = renderConnection(f);

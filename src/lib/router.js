@@ -34,7 +34,10 @@ export function parseSsdp(text) {
 
 const tag = (xml, name) => {
   const m = new RegExp(`<${name}>\\s*([^<]*?)\\s*</${name}>`, "i").exec(xml);
-  return m ? m[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim() || null : null;
+  if (!m) return null;
+  // The text comes from the router and is shown as is, so it is kept short and free of control characters.
+  const text = m[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  return text.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || null;
 };
 
 /** A UPnP device description -> the top device's maker and model, and whether it offers port mapping. */
@@ -51,7 +54,7 @@ export function parseDescription(xml) {
   };
 }
 
-const fixMac = (m) =>
+export const fixMac = (m) =>
   String(m)
     .split(/[:-]/)
     .map((x) => x.padStart(2, "0"))
@@ -227,7 +230,7 @@ export async function checkRouter(opts = {}) {
 
 // ---------- report ----------------------------------------------------------------------------
 
-const cleanVendor = (v) =>
+export const cleanVendor = (v) =>
   v
     ? v
         .replace(/\b(TECHNOLOGIES|TECHNOLOGY|CO\.?,?\s*LTD\.?|INC\.?|CORPORATION|CORP\.?|LIMITED|LLC|GMBH|COMPUTER)\b/gi, "")

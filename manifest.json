@@ -2,9 +2,9 @@
   "manifest_version": "0.3",
   "name": "home-net-doctor",
   "display_name": "Home Net Doctor",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Ask why the internet is slow. Checks Wi-Fi, router, internet company and DNS from your computer and explains it in plain words.",
-  "long_description": "Ask Claude \"why is my internet slow?\" and get a real answer. Home Net Doctor runs quick, read-only tests from your own computer and says where the problem is: your Wi-Fi signal, your router, your internet company, DNS, a sign-in page, a VPN, or one website that is down. Then it says what to do about it.\n\nIt can also check your router: who made it, which model it is, whether UPnP is on, and whether that model is on the US government's list of router security holes that criminals are using (CISA KEV, a copy bundled with each version).\n\nIt changes no settings, needs no admin password, never logs into your router, and sends no telemetry. The connection check contacts only Cloudflare and Google's public services; the Wi-Fi and router checks stay inside your home network.",
+  "long_description": "Ask Claude \"why is my internet slow?\" and get a real answer. Home Net Doctor runs quick, read-only tests from your own computer and says where the problem is: your Wi-Fi signal, your router, your internet company, DNS, a sign-in page, a VPN, or one website that is down. Then it says what to do about it.\n\nIt can also check your router: who made it, which model it is, whether UPnP is on, and whether that model is on the US government's list of router security holes that criminals are using (CISA KEV, a copy bundled with each version).\n\nAnd it answers \"who is on my Wi-Fi?\": a list of the devices on your home network right now, with the name each one gives itself, who made it, and a careful guess at what it is.\n\nIt changes no settings, needs no admin password, never logs into your router, and sends no telemetry. The connection check contacts only Cloudflare and Google's public services; the Wi-Fi, router and device checks stay inside your home network.",
   "author": {
     "name": "Larkwright LLC",
     "url": "https://github.com/getlarkwright"
@@ -42,10 +42,14 @@
     {
       "name": "check_router",
       "description": "Router safety check: maker, model, UPnP, and whether the model is on CISA's list of exploited router security holes."
+    },
+    {
+      "name": "check_devices",
+      "description": "Who is on my Wi-Fi? Lists the devices on the home network with their names, makers and a guess at what each one is."
     }
   ],
   "tools_generated": false,
-  "keywords": ["wifi", "internet", "slow internet", "router", "dns", "network", "troubleshooting", "home network"],
+  "keywords": ["wifi", "internet", "slow internet", "router", "dns", "network", "troubleshooting", "home network", "devices"],
   "license": "MIT",
   "compatibility": {
     "platforms": ["darwin", "win32", "linux"],

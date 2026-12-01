@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { ping, getRoutes, getWifi, getInterfaces } from "../src/lib/gather.js";
 import { renderWifi } from "../src/lib/report.js";
 import { programPath } from "../src/lib/run.js";
+import { parseArpTable, checkDevices, renderDevices } from "../src/lib/devices.js";
 
 test("ping to this computer is read correctly on this system", { skip: !programPath("ping") && "no ping program here" }, async () => {
   const p = await ping("127.0.0.1", 2);
@@ -65,7 +66,24 @@ function mcp(messages) {
   });
 }
 
-test("the MCP server lists its four read-only tools and answers calls", async () => {
+test("this system's own address table is readable, and the device list runs end to end", async () => {
+  const r = await checkDevices();
+  assert.equal(typeof r.found, "boolean");
+  const text = renderDevices(r);
+  assert.match(text, /^Home Net Doctor: devices on your network/);
+  if (r.found && !r.proxy) {
+    // Every listed device has a readable address pair, and the list never includes this computer.
+    for (const d of r.devices) {
+      assert.match(d.ip, /^\d+\.\d+\.\d+\.\d+$/);
+      assert.match(d.mac, /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/);
+      assert.notEqual(d.ip, r.self);
+    }
+    assert.ok(!/[0-9a-f]{2}(:[0-9a-f]{2}){5}/i.test(text), "hardware addresses stay out of the default report");
+  }
+  assert.deepEqual(parseArpTable(""), []);
+});
+
+test("the MCP server lists its five read-only tools and answers calls", async () => {
   const r = await mcp([
     { id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } } },
     { method: "notifications/initialized" },
@@ -75,7 +93,7 @@ test("the MCP server lists its four read-only tools and answers calls", async ()
   ]);
   assert.equal(r.get(1).result.serverInfo.name, "home-net-doctor");
   const tools = r.get(2).result.tools;
-  assert.deepEqual(tools.map((t) => t.name), ["check_connection", "check_wifi", "check_website", "check_router"]);
+  assert.deepEqual(tools.map((t) => t.name), ["check_connection", "check_wifi", "check_website", "check_router", "check_devices"]);
   assert.ok(tools.every((t) => t.annotations.readOnlyHint === true));
   assert.match(r.get(3).result.content[0].text, /^Home Net Doctor: Wi-Fi check/);
   assert.match(r.get(4).result.content[0].text, /Only web addresses/);

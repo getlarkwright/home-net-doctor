@@ -1,0 +1,13 @@
+
+Schnittstelle: 192.0.2.50 --- 0xc
+  Internetadresse       Physische Adresse     Typ
+  192.0.2.1             50-c7-bf-12-34-56     dynamisch
+  192.0.2.21            00-03-93-aa-bb-01     dynamisch
+  192.0.2.22            00-4b-12-aa-bb-02     dynamisch
+  192.0.2.255           ff-ff-ff-ff-ff-ff     statisch
+  239.255.255.250       01-00-5e-7f-ff-fa     statisch
+  255.255.255.255       ff-ff-ff-ff-ff-ff     statisch
+
+Schnittstelle: 203.0.113.7 --- 0x15
+  Internetadresse       Physische Adresse     Typ
+  203.0.113.1           00-0b-86-aa-bb-01     dynamisch

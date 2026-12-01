@@ -1,0 +1,12 @@
+IP address       HW type     Flags       HW address            Mask     Device
+192.0.2.1        0x1         0x2         50:c7:bf:12:34:56     *        wlan0
+192.0.2.2        0x1         0x2         50:c7:bf:12:34:56     *        wlan0
+192.0.2.7        0x1         0x0         00:00:00:00:00:00     *        wlan0
+192.0.2.21       0x1         0x2         00:03:93:aa:bb:01     *        wlan0
+192.0.2.22       0x1         0x2         00:4b:12:aa:bb:02     *        wlan0
+192.0.2.23       0x1         0x2         3c:2a:f4:aa:bb:03     *        wlan0
+192.0.2.24       0x1         0x2         a6:11:22:aa:bb:04     *        wlan0
+192.0.2.25       0x1         0x2         00:0d:4b:aa:bb:05     *        wlan0
+192.0.2.26       0x1         0x2         ac:de:48:aa:bb:06     *        wlan0
+198.51.100.9     0x1         0x2         00:03:93:aa:bb:99     *        wlan0
+192.0.2.90       0x1         0x2         00:03:93:aa:bb:90     *        docker0
