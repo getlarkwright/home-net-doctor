@@ -1,5 +1,7 @@
 # Home Net Doctor
 
+[![getlarkwright/home-net-doctor MCP server](https://glama.ai/mcp/servers/getlarkwright/home-net-doctor/badges/score.svg)](https://glama.ai/mcp/servers/getlarkwright/home-net-doctor)
+
 Ask your AI assistant "why is my internet slow?" and get a real answer.
 
 Home Net Doctor is an [MCP](https://modelcontextprotocol.io) server. It runs a few quick tests from
