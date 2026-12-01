@@ -220,6 +220,12 @@ const BY_MAKER = [
   [/INTEL/, "a computer (its network part is made by Intel)"],
 ];
 
+// Makers of network chips and Wi-Fi modules that go inside other companies' products. For these,
+// the hardware address names the maker of the chip, not of the device.
+const CHIP_MAKER = /^(REALTEK|CLOUD NETWORK|HON HAI|AZUREWAVE|LITE-?ON|UNIVERSAL GLOBAL SCIENTIFIC|MURATA|QUALCOMM|MEDIATEK|BROADCOM|MARVELL|ATHEROS|RALINK)/i;
+
+export const isChipMaker = (vendor) => CHIP_MAKER.test(String(vendor || ""));
+
 /** A careful guess at what a device is, from its name first and its maker second. Null if no idea. */
 export function guessKind(name, vendor) {
   if (name) for (const [re, what] of BY_NAME) if (re.test(name)) return what;
@@ -385,13 +391,15 @@ export async function checkDevices(opts = {}) {
       // Several addresses behind one hardware address are behind a Wi-Fi extender: the maker
       // shown would be the extender's, not the device's.
       const vendor = shared ? null : cleanVendor(oui.vendor);
+      const chip = isChipMaker(vendor);
       return {
         ip: r.ip,
         mac: r.mac,
         vendor,
+        chip,
         randomized: Boolean(oui.randomized) && !shared,
         name,
-        kind: guessKind(name, vendor),
+        kind: guessKind(name, chip ? null : vendor),
         isRouter: r.ip === routerIp,
         shared,
       };
@@ -416,13 +424,16 @@ export async function checkDevices(opts = {}) {
 
 function deviceLine(d, showAddresses) {
   const where = `at ${d.ip}${showAddresses ? `, hardware address ${d.mac}` : ""}`;
-  const maker = d.vendor ? ` (maker: ${d.vendor})` : "";
-  if (d.name) return `- "${d.name}": ${d.kind ? `probably ${d.kind}` : d.vendor ? `made by ${d.vendor}` : d.randomized ? "uses a private address, as phones, tablets and laptops usually do" : "maker unknown"}${d.kind && d.vendor && !d.kind.includes("(") ? maker : ""}, ${where}`;
-  if (d.kind) return `- No name: probably ${d.kind}${d.kind.includes("(") ? "" : maker}, ${where}`;
-  if (d.vendor) return `- No name: made by ${d.vendor}, ${where}`;
-  if (d.randomized) return `- No name: uses a private address, as phones, tablets and laptops usually do, ${where}`;
-  if (d.shared) return `- No name: connected through a Wi-Fi extender or mesh point, so its maker can't be told, ${where}`;
-  return `- No name, maker unknown, ${where}`;
+  const chipNote = d.chip ? `its network part is made by ${d.vendor}` : null;
+  const maker = d.vendor ? ` (${chipNote || `maker: ${d.vendor}`})` : "";
+  let what;
+  if (d.kind) what = `probably ${d.kind}${d.kind.includes("(") ? "" : maker}`;
+  else if (d.chip) what = `maker unknown (${chipNote})`;
+  else if (d.vendor) what = `made by ${d.vendor}`;
+  else if (d.randomized) what = "uses a private address, as phones, tablets and laptops usually do";
+  else if (d.shared) what = "connected through a Wi-Fi extender or mesh point, so its maker can't be told";
+  else what = "maker unknown";
+  return d.name ? `- "${d.name}": ${what}, ${where}` : `- No name: ${what}, ${where}`;
 }
 
 export function renderDevices(r, { showAddresses = false } = {}) {

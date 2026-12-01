@@ -233,7 +233,7 @@ export async function checkRouter(opts = {}) {
 export const cleanVendor = (v) =>
   v
     ? v
-        .replace(/\b(TECHNOLOGIES|TECHNOLOGY|CO\.?,?\s*LTD\.?|INC\.?|CORPORATION|CORP\.?|LIMITED|LLC|GMBH|COMPUTER)\b/gi, "")
+        .replace(/\b(TECHNOLOGIES|TECHNOLOGY|CO\.?,?\s*LTD\.?|PTE\.?|LTD\.?|INC\.?|CORPORATION|CORP\.?|LIMITED|LLC|GMBH|COMPUTER)\b/gi, "")
         .replace(/[,\s.]+$/g, "")
         .replace(/\s{2,}/g, " ")
         .trim()

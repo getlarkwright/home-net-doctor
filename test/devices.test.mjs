@@ -173,6 +173,22 @@ test("Windows table: only the part for the card that faces the router counts", a
   assert.deepEqual(r.devices.map((d) => d.ip), ["192.0.2.1", "192.0.2.21", "192.0.2.22"]);
 });
 
+test("a network-chip maker is named as that, not as the device's maker (real home run)", async () => {
+  const table = [
+    "192.0.2.1        0x1         0x2         50:c7:bf:12:34:56     *        wlan0",
+    "192.0.2.51       0x1         0x2         04:68:74:aa:bb:51     *        wlan0",
+    "192.0.2.76       0x1         0x2         00:e0:4c:aa:bb:76     *        wlan0",
+    "192.0.2.77       0x1         0x2         00:e0:4c:aa:bb:77     *        wlan0",
+  ].join("\n");
+  const routerNames = new Map([["192.0.2.51", "BRW30C9AABBCC51.lan"], ["192.0.2.76", "frigate01.lan"]]);
+  const r = await checkDevices({ routes, net, arpText: table, routerNames, deviceNames: new Map() });
+  const text = renderDevices(r);
+  assert.match(text, /- "BRW30C9AABBCC51": probably a printer \(its network part is made by CLOUD NETWORK SINGAPORE\), at 192\.0\.2\.51/);
+  assert.match(text, /- "frigate01": maker unknown \(its network part is made by REALTEK SEMICONDUCTOR\), at 192\.0\.2\.76/);
+  assert.match(text, /- No name: maker unknown \(its network part is made by REALTEK SEMICONDUCTOR\), at 192\.0\.2\.77/);
+  assert.ok(!/made by REALTEK SEMICONDUCTOR,/.test(text), "a chip maker is never called the device's maker");
+});
+
 test("a network that answers for every address gets no list", async () => {
   let table = "IP address       HW type     Flags       HW address            Mask     Device\n";
   for (let i = 1; i < 250; i++) if (i !== 50) table += `192.0.2.${i}        0x1         0x2         12:34:56:78:9a:bc     *        wlan0\n`;
